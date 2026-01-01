@@ -1,0 +1,130 @@
+xpcall(function()
+game:GetService("StarterGui"):SetCore("SendNotification",{
+Title="Warning",
+Text="rejoin chance is around 90%, you might be put in a different server",
+Duration=10
+})
+end,function()end)
+
+xpcall(function()
+game:GetService("StarterGui"):SetCore("SendNotification",{
+Title="made by siminimiz",
+Text="enjoy!",
+Duration=10
+})
+end,function()end)
+
+for _,v in game:GetService("Players"):GetPlayers()do
+if v~=game:GetService("Players").LocalPlayer then
+v.CharacterAdded:Connect(function(c)
+h=c:WaitForChild("Humanoid",5)
+if h then
+a=h:WaitForChild("Animator",5)
+if a then
+a.AnimationPlayed:Connect(function(t)
+t:AdjustSpeed(-math.huge)
+t:Stop()
+end)
+end
+end
+end)
+if v.Character then
+h=v.Character:FindFirstChildOfClass("Humanoid")
+if h then
+a=h:FindFirstChildOfClass("Animator")
+if a then
+a.AnimationPlayed:Connect(function(t)
+t:AdjustSpeed(-math.huge)
+t:Stop()
+end)
+end
+end
+end
+end
+end
+
+game:GetService("Players").PlayerAdded:Connect(function(v)
+v.CharacterAdded:Connect(function(c)
+h=c:WaitForChild("Humanoid",5)
+if h then
+a=h:WaitForChild("Animator",5)
+if a then
+a.AnimationPlayed:Connect(function(t)
+t:AdjustSpeed(-math.huge)
+t:Stop()
+end)
+end
+end
+end)
+end)
+
+b=Instance.new("BindableFunction")
+b.OnInvoke=function()
+game:GetService("TeleportService"):Teleport(game.PlaceId,game:GetService("Players").LocalPlayer)
+end
+
+xpcall(function()
+game:GetService("StarterGui"):SetCore("SendNotification",{
+Title="end the destruction?",
+Text='type "/lagstop" in the chat or press the rejoin button',
+Duration=99999,
+Button1="Rejoin",
+Callback=b
+})
+end,function()end)
+
+task.spawn(function()
+while task.wait()do
+xpcall(function()
+c=game:GetService("Players").LocalPlayer.Character
+if c and c:FindFirstChild("Humanoid")and c.Humanoid:FindFirstChild("Animator")then
+for i=1,10 do
+a=Instance.new("Animation")
+a.AnimationId=`http{game:GetService("HttpService"):GenerateGUID()}=108713182294229`
+t=c.Humanoid.Animator:LoadAnimation(a)
+t:Play(21474836471234)
+game:GetService("RunService").PreRender:Wait()
+t:AdjustSpeed(-math.huge)
+end
+end
+end,function()end)
+end
+end)
+
+-- Rejoin on /lagstop
+local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
+local TextChatService = game:GetService("TextChatService")
+
+local LocalPlayer = Players.LocalPlayer
+local PLACE_ID = game.PlaceId
+
+local function rejoin()
+    task.wait(0.5)
+
+    -- Try to rejoin same server first
+    if game.JobId ~= "" then
+        TeleportService:TeleportToPlaceInstance(PLACE_ID, game.JobId, LocalPlayer)
+    else
+        TeleportService:Teleport(PLACE_ID, LocalPlayer)
+    end
+end
+
+-- Old chat system (most executors support this)
+LocalPlayer.Chatted:Connect(function(msg)
+    if msg:lower() == "/lagstop" then
+        rejoin()
+    end
+end)
+
+-- New TextChatService support (for newer games)
+if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+    TextChatService.OnIncomingMessage = function(message)
+        if message.TextSource then
+            local player = Players:GetPlayerByUserId(message.TextSource.UserId)
+            if player == LocalPlayer and message.Text:lower() == "/lagstop" then
+                rejoin()
+            end
+        end
+    end
+end
